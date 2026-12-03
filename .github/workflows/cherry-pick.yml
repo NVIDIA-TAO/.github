@@ -8,22 +8,26 @@ name: Cherry-pick to release (reusable)
 #       types: [closed]
 #   jobs:
 #     cherry-pick:
-#       if: >-
-#         github.event.pull_request.merged == true &&
-#         github.event.pull_request.base.ref == 'main'
+#       if: github.event.pull_request.merged == true
 #       uses: NVIDIA-TAO/.github/.github/workflows/cherry-pick.yml@main
 #       secrets: inherit
 #
-# When a PR merges to main, this cherry-picks its merge commit onto every
-# release branch named by a `release/X.Y.Z` label on the PR (label == branch):
+# Source: PRs merged to `main` or `khai`. The list is the job-level `if` below,
+# so callers need no base-branch filter of their own (a caller that still has
+# `base.ref == 'main'` keeps working, for main only). GitHub runs
+# `pull_request_target` callers from the default branch, so only the caller on
+# `main` is ever read.
+# Destination: the merge commit is cherry-picked onto every existing branch
+# named by a `release/*` label on the PR (label == branch):
 #   - clean  -> blind-push straight to the release branch (the bot bypasses the
 #               release ruleset + the blossom-ci required check)
 #   - conflict -> push a `cherry-pick/...` branch and open a DRAFT PR to the
 #                 release branch, assigned to the PR author, for manual resolve
 # A summary comment is posted back on the original PR.
 #
-# Cherry-picks a MERGED (already-reviewed, on-main) commit — no untrusted PR
-# code is executed. Runs as tao-cherry-pick-bot via an app token.
+# Cherry-picks a MERGED commit from a source branch — no untrusted PR
+# code is executed. The commit is as reviewed as its source branch requires.
+# Runs as tao-cherry-pick-bot via an app token.
 #
 # Requires secrets (via `secrets: inherit` — set once at org level):
 #   TAO_CHERRY_PICK_BOT_APP_ID, TAO_CHERRY_PICK_BOT_PRIVATE_KEY
@@ -36,7 +40,13 @@ permissions:
 
 jobs:
   cherry-pick:
-    if: github.event.pull_request.merged == true
+    # Source branches. Callers may carry no base-branch filter, so treat this
+    # as the ONLY source filter: never remove it, not even in a revert. To add
+    # or drop a source branch, edit this list.
+    if: >-
+      github.event.pull_request.merged == true &&
+      (github.event.pull_request.base.ref == 'main' ||
+       github.event.pull_request.base.ref == 'khai')
     runs-on: ubuntu-latest
     steps:
       - name: Mint tao-cherry-pick-bot token
