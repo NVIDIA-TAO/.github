@@ -58,6 +58,28 @@ whether it breaks existing usage, and what users must do to migrate.
 If no, write "No".
 -->
 
+### How to reproduce
+
+<!--
+A short script or test the reviewer can run to see the problem before this change
+and the fixed or new behavior after it. Prefer a test committed with this PR.
+Use only test data, and state what it needs to run (GPU, container image, dataset).
+Write "N/A" with a reason when there is nothing to reproduce.
+-->
+
+Script / test:
+
+```text
+<path to the test or script, or the script itself>
+```
+
+Expected result before / after this change:
+
+```text
+<before>
+<after>
+```
+
 ### How was this patch tested?
 
 <!--
@@ -71,6 +93,27 @@ If you did not add tests, say why it was difficult or unnecessary.
 
 <!-- Paste the relevant output: test summary, before/after comparison, or
      benchmark numbers. Redact tokens, credentials, and private paths. -->
+
+### KHAI compatibility
+
+<!--
+KHAI lives in these repositories on the `khai` branch and builds on TAO code
+(for example tao-core's `khai/` package, `tao_tmm`, packaging and build files).
+Confirm this change does not break it.
+
+If the change touches code, contracts, packaging, or build files that KHAI depends on,
+run the KHAI tests against this change and paste the results. When unsure what
+depends on the change, ask the KHAI owners.
+
+Write "Not affected" with a short reason when KHAI depends on nothing this PR changes.
+-->
+
+Affected KHAI components and results:
+
+```text
+<repository: command>
+<result>
+```
 
 ### Was this patch authored or co-authored using generative AI tooling?
 
@@ -106,6 +149,10 @@ Bad:   Refactored the converter and fixed a bug.
 - [ ] The code follows the project's style, and lint and format checks pass locally
 - [ ] I added or updated tests covering this change
 - [ ] All tests pass locally
+- [ ] A test or script that reproduces the problem or demonstrates the change is included
+      or linked in "How to reproduce", and it passes with this change
+- [ ] KHAI still works: the affected KHAI tests were run and pass, or "KHAI compatibility"
+      explains why KHAI is not affected
 - [ ] I added or updated documentation (README, docstrings, docs pages, examples)
 - [ ] I updated the version, changelog, or migration notes if this change requires it
 - [ ] If this touches components that are optional to install, the imports are guarded
